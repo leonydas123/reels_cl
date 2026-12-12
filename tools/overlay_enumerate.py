@@ -10,7 +10,7 @@ MONO_B = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
 fName = ImageFont.truetype(SANS_B, 132)
 fSub = ImageFont.truetype(SANS, 46)
 fPill = ImageFont.truetype(SANS_B, 30)
-fCode = ImageFont.truetype(MONO, 33)
+fCode = ImageFont.truetype(MONO, 31)
 fTab = ImageFont.truetype(MONO, 26)
 fBadge = ImageFont.truetype(SANS_B, 44)
 fSmall = ImageFont.truetype(SANS, 28)
@@ -33,9 +33,14 @@ T_STRIKE, T_NEW0, T_NEW1 = 1.9, 3.0, 5.0
 T_CMD0, T_CMD1, T_OUT = 5.3, 6.0, 6.4
 CMD = "python nomes.py"
 OUT = "0 Ana   1 Bia"
-PX, PY, PW, PH = 54, 1236, 972, 560
-LH = 52
-fHook = ImageFont.truetype(SANS_B, 96)
+# Área segura dos Reels (1080x1920): o Instagram cobre ~250 px no topo (header "Reels"),
+# ~400 px embaixo (usuário/legenda), ~170 px à direita (botões) e corta ~50 px de cada
+# lado em telas altas. Todo texto fica em x 70..910 e y 260..1560.
+SAFE_L, SAFE_R, SAFE_T, SAFE_B = 70, 910, 260, 1560
+SHIFT = 190  # desce a cena 3D para o rosto não ficar atrás do gancho
+PX, PY, PW, PH = 70, 1000, 840, 520
+LH = 48
+fHook = ImageFont.truetype(SANS_B, 90)
 fHook2 = ImageFont.truetype(SANS_B, 74)
 
 yy = np.linspace(0, 1, H)[:, None]
@@ -71,7 +76,7 @@ def draw_frame(t):
     l1, l2 = ("PARE de usar", "range(len())") if not hook_new else ("Use o", "enumerate()")
     col2 = (255, 95, 86) if not hook_new else (126, 231, 135)
     s = pop(t, 0 if not hook_new else T_NEW0, 0.3) or 1.0
-    for txt, y, f, c in [(l1, 150, fHook, (255, 255, 255)), (l2, 255, fHook, col2)]:
+    for txt, y, f, c in [(l1, 390, fHook, (255, 255, 255)), (l2, 490, fHook, col2)]:
         fs = ImageFont.truetype(SANS_B, int(f.size * s))
         g = Image.new("RGBA", (W, 200), (0, 0, 0, 0))
         ImageDraw.Draw(g).text((W / 2, 100), txt, font=fs, fill=(0, 0, 0, 200), anchor="mm")
@@ -80,8 +85,8 @@ def draw_frame(t):
         d.text((W / 2, y), txt, font=fs, fill=c, anchor="mm")
     pill = "PYTHON  •  DICA RÁPIDA"
     bw = d.textlength(pill, font=fPill) + 56
-    d.rounded_rectangle((W / 2 - bw / 2, 44, W / 2 + bw / 2, 96), 26, fill=(255, 212, 59, 235))
-    d.text((W / 2, 70), pill, font=fPill, fill=(25, 25, 40), anchor="mm")
+    d.rounded_rectangle((W / 2 - bw / 2, 274, W / 2 + bw / 2, 326), 26, fill=(255, 212, 59, 235))
+    d.text((W / 2, 300), pill, font=fPill, fill=(25, 25, 40), anchor="mm")
 
     # ---- code panel ----
     p = panel.copy()
@@ -117,13 +122,13 @@ def draw_frame(t):
             for s_, col in line:
                 if left <= 0: break
                 part = s_[:left]; left -= len(part)
-                pdd.text((x, ly), part, font=ImageFont.truetype(MONO_B, 33) if li >= 1 else fCode, fill=col)
+                pdd.text((x, ly), part, font=ImageFont.truetype(MONO_B, 31) if li >= 1 else fCode, fill=col)
                 x += pdd.textlength(part, font=fCode)
             cx, cy = x, ly; left -= 1
         if t < T_CMD0 and int(t * 4) % 2 == 0 or T_NEW0 < t < T_NEW1:
             pdd.rectangle((cx + 2, cy + 4, cx + 5, cy + 40), fill=(255, 212, 59))
         if t > T_NEW1:
-            ew = x0 + 44 + pdd.textlength("".join(s_ for s_, _ in NEW[1]), font=ImageFont.truetype(MONO_B, 33))
+            ew = x0 + 44 + pdd.textlength("".join(s_ for s_, _ in NEW[1]), font=ImageFont.truetype(MONO_B, 31))
             pdd.text((ew + 24, y0 + (NEW_ROW + 1) * LH - 6), "✔", font=ImageFont.truetype(SANS_B, 52), fill=(39, 201, 63))
     if t > T_CMD0 - 0.2:
         ty = y0 + 7 * LH + 26
@@ -132,20 +137,24 @@ def draw_frame(t):
         k = int(len(CMD) * clamp((t - T_CMD0) / (T_CMD1 - T_CMD0)))
         pdd.text((x0 + 40, ty), CMD[:k], font=fCode, fill=(230, 237, 243))
         if t > T_OUT:
-            pdd.text((x0 + 40 + pdd.textlength(CMD, font=fCode) + 30, ty), "→  " + OUT, font=ImageFont.truetype(MONO_B, 33), fill=(126, 231, 135))
+            pdd.text((x0 + 40 + pdd.textlength(CMD, font=fCode) + 30, ty), "→  " + OUT, font=ImageFont.truetype(MONO_B, 31), fill=(126, 231, 135))
     ov.alpha_composite(p, (PX - 40, PY - 40))
 
     ba = ease((t - 7.0) / 0.4)
     if ba > 0:
         txt = "Salva pra não esquecer!"
         bw = d.textlength(txt, font=fBadge) + 70
-        s2 = 0.85 + 0.15 * ba; cyb = 1150
+        s2 = 0.85 + 0.15 * ba; cyb = 925
         hw, hh = bw / 2 * s2, 42 * s2
         d.rounded_rectangle((W / 2 - hw, cyb - hh, W / 2 + hw, cyb + hh), int(hh), fill=(39, 201, 63, int(240 * ba)))
         d.text((W / 2, cyb), txt, font=fBadge, fill=(255, 255, 255, int(255 * ba)), anchor="mm")
     ea = ease((t - 7.6) / 0.5)
     if ea > 0:
-        d.text((W / 2, 1862), "Siga @leonydassousa para mais dicas de Python", font=ImageFont.truetype(SANS_B, 34), fill=(255, 255, 255, int(240 * ea)), anchor="mm")
+        cta = "Siga @leonydassousa para mais dicas de Python"
+        fc = ImageFont.truetype(SANS_B, 30)
+        cx_ = (SAFE_L + SAFE_R) / 2; cw = d.textlength(cta, font=fc) / 2 + 22
+        d.rounded_rectangle((cx_ - cw, 1528, cx_ + cw, 1580), 26, fill=(13, 17, 23, int(215 * ea)))
+        d.text((cx_, 1554), cta, font=fc, fill=(255, 255, 255, int(245 * ea)), anchor="mm")
     return ov
 
 def main():
@@ -160,7 +169,9 @@ def main():
         raw = dec.stdout.read(W * H * 3)
         if len(raw) < W * H * 3: break
         if only and f not in only: continue
-        fr = np.frombuffer(raw, np.uint8).reshape(H, W, 3).astype(np.float32) * shade
+        fr0 = np.frombuffer(raw, np.uint8).reshape(H, W, 3)
+        fr = np.empty_like(fr0); fr[SHIFT:] = fr0[:-SHIFT]; fr[:SHIFT] = fr0[:1]
+        fr = fr.astype(np.float32) * shade
         base = Image.fromarray(np.clip(fr, 0, 255).astype(np.uint8)).convert("RGBA")
         base.alpha_composite(draw_frame(f / FPS))
         out = base.convert("RGB")

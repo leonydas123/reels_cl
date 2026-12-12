@@ -9,6 +9,16 @@
 - O Reel que bombou (2.117 views) teve só 21,7% de saída nos 3 primeiros segundos; os outros, 45–70%.
 - Gancho visível já no frame 0, vídeo de 8–12 s, dica útil para salvar.
 
+## Área segura dos Reels (obrigatório)
+No Reel "troca de variáveis" (`overlay2.py`), a interface do Instagram cobriu o gancho, o terminal e o CTA.
+Em 1080x1920, deixe **todo texto** dentro de x 70–910 e y 260–1560:
+- topo ~250 px: header "Reels"/"Amigos" e barra de status;
+- base ~400 px (y > 1600): usuário, "Conteúdo de IA" e legenda;
+- direita ~170 px a partir de y 1150: botões de curtir/comentar/compartilhar/salvar;
+- ~50 px de cada lado são cortados em telas altas.
+Use `overlay_enumerate.py` como modelo (já segue esse layout e desce a cena 3D com `SHIFT`).
+Antes do render final, confira os frames com essas áreas desenhadas por cima.
+
 ## Fluxo de publicação
 1. Vídeo vai para `videos/` neste repositório (público).
 2. Link: `https://raw.githubusercontent.com/leonydas123/reels_cl/main/videos/ARQUIVO.mp4`
