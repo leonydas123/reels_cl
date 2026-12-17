@@ -16,10 +16,11 @@ Em 1080x1920, deixe **todo texto** dentro de x 70–910 e y 260–1560:
 - base ~400 px (y > 1600): usuário, "Conteúdo de IA" e legenda;
 - direita ~170 px a partir de y 1150: botões de curtir/comentar/compartilhar/salvar;
 - ~50 px de cada lado são cortados em telas altas.
-Use `overlay_enumerate.py` como modelo (já segue esse layout e desce a cena 3D com `SHIFT`).
+Use `overlay_fstring.py` (ou `overlay_enumerate.py`) como modelo (já segue esse layout e desce a cena 3D com `SHIFT`).
 Antes do render final, confira os frames com essas áreas desenhadas por cima.
 
 ## Fluxo de publicação
 1. Vídeo vai para `videos/` neste repositório (público).
 2. Link: `https://raw.githubusercontent.com/leonydas123/reels_cl/main/videos/ARQUIVO.mp4`
-3. Agendar no Metricool (brand 8789839, Instagram, REEL, isAiGenerated=true) somente após o "ok" do Leonydas.
+3. Agendar no Metricool (brand 8789839, Instagram, REEL, isAiGenerated=true) no melhor horário dos próximos 3 dias.
+   Desde 17/12/2026 o Leonydas autorizou agendar sem pedir "ok"; ele é avisado depois, com o link do planejador para editar ou cancelar.
